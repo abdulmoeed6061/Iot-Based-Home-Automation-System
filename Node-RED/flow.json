@@ -1,0 +1,367 @@
+[
+  {
+    "id": "d370ba83d19741b4",
+    "type": "tab",
+    "label": "ESP32 Home Automation",
+    "disabled": false,
+    "info": "MQTT sensor dashboard and LED control."
+  },
+  {
+    "id": "ae6fae70db2e4b6f",
+    "type": "mqtt-broker",
+    "name": "Mosquitto on this PC",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "a1d7ab78d12543d9",
+    "type": "ui_tab",
+    "name": "Home Automation",
+    "icon": "dashboard",
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "fa8cfbe539934e22",
+    "type": "ui_group",
+    "name": "Live Sensors",
+    "tab": "a1d7ab78d12543d9",
+    "order": 1,
+    "disp": true,
+    "width": "12",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "005aae7e2a9148f6",
+    "type": "mqtt in",
+    "z": "d370ba83d19741b4",
+    "name": "Sensor JSON",
+    "topic": "home/sensors",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "ae6fae70db2e4b6f",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 180,
+    "y": 140,
+    "wires": [
+      [
+        "04a7b6bad9494769",
+        "9939eec62191406e"
+      ]
+    ]
+  },
+  {
+    "id": "04a7b6bad9494769",
+    "type": "function",
+    "z": "d370ba83d19741b4",
+    "name": "Parse sensor JSON",
+    "func": "let d = msg.payload;\nif (typeof d === \"string\") {\n    try { d = JSON.parse(d); }\n    catch (e) { node.warn(\"Invalid JSON on home/sensors\"); return null; }\n}\nif (!d || typeof d !== \"object\") {\n    node.warn(\"Sensor payload is not a JSON object\");\n    return null;\n}\nfunction out(value) { return { payload: value }; }\nreturn [\n    out(d.temperature ?? null),\n    out(d.humidity ?? null),\n    out(d.motion === 1 ? \"MOTION DETECTED\" : \"No motion\"),\n    out(d.light_raw ?? null),\n    out(d.rain_raw ?? null),\n    out(d.switch_on ? \"ON\" : \"OFF\"),\n    out(d.led_on ? \"ON\" : \"OFF\")\n];",
+    "outputs": 7,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 430,
+    "y": 140,
+    "wires": [
+      [
+        "08c27a7b840e48fa"
+      ],
+      [
+        "c1f9d4d5820f45d4"
+      ],
+      [
+        "fc3d31f0ea2d4148"
+      ],
+      [
+        "861f5aa321164f12"
+      ],
+      [
+        "714ef33e76ff4774"
+      ],
+      [
+        "b2735121020c4fd2"
+      ],
+      [
+        "cd5f4d0a854742aa"
+      ]
+    ]
+  },
+  {
+    "id": "e29af7161c694be9",
+    "type": "mqtt in",
+    "z": "d370ba83d19741b4",
+    "name": "LED state topic",
+    "topic": "home/led/state",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "ae6fae70db2e4b6f",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 180,
+    "y": 420,
+    "wires": [
+      [
+        "041bc86c628f4627"
+      ]
+    ]
+  },
+  {
+    "id": "041bc86c628f4627",
+    "type": "function",
+    "z": "d370ba83d19741b4",
+    "name": "Format LED state",
+    "func": "let v = String(msg.payload).trim().toUpperCase();\nmsg.payload = (v === \"ON\") ? \"ON\" : (v === \"OFF\" ? \"OFF\" : v);\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 410,
+    "y": 420,
+    "wires": [
+      [
+        "cd5f4d0a854742aa"
+      ]
+    ]
+  },
+  {
+    "id": "08c27a7b840e48fa",
+    "type": "ui_gauge",
+    "z": "d370ba83d19741b4",
+    "name": "Temperature",
+    "group": "fa8cfbe539934e22",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Temperature",
+    "label": "\u00b0C",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 50,
+    "colors": [
+      "#2E86DE",
+      "#F5B041",
+      "#E74C3C"
+    ],
+    "seg1": 25,
+    "seg2": 35,
+    "diff": false,
+    "className": "",
+    "x": 720,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "c1f9d4d5820f45d4",
+    "type": "ui_gauge",
+    "z": "d370ba83d19741b4",
+    "name": "Humidity",
+    "group": "fa8cfbe539934e22",
+    "order": 2,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Humidity",
+    "label": "%",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 100,
+    "colors": [
+      "#2E86DE",
+      "#27AE60",
+      "#E74C3C"
+    ],
+    "seg1": 40,
+    "seg2": 70,
+    "diff": false,
+    "className": "",
+    "x": 720,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "fc3d31f0ea2d4148",
+    "type": "ui_text",
+    "z": "d370ba83d19741b4",
+    "group": "fa8cfbe539934e22",
+    "order": 3,
+    "width": 3,
+    "height": 1,
+    "name": "Motion status",
+    "label": "Motion",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 720,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "861f5aa321164f12",
+    "type": "ui_text",
+    "z": "d370ba83d19741b4",
+    "group": "fa8cfbe539934e22",
+    "order": 4,
+    "width": 3,
+    "height": 1,
+    "name": "LDR raw",
+    "label": "Light sensor (raw)",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 720,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "714ef33e76ff4774",
+    "type": "ui_text",
+    "z": "d370ba83d19741b4",
+    "group": "fa8cfbe539934e22",
+    "order": 5,
+    "width": 3,
+    "height": 1,
+    "name": "Rain raw",
+    "label": "Rain sensor (raw)",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 720,
+    "y": 340,
+    "wires": []
+  },
+  {
+    "id": "b2735121020c4fd2",
+    "type": "ui_text",
+    "z": "d370ba83d19741b4",
+    "group": "fa8cfbe539934e22",
+    "order": 6,
+    "width": 3,
+    "height": 1,
+    "name": "Physical switch",
+    "label": "Physical switch",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 720,
+    "y": 400,
+    "wires": []
+  },
+  {
+    "id": "cd5f4d0a854742aa",
+    "type": "ui_text",
+    "z": "d370ba83d19741b4",
+    "group": "fa8cfbe539934e22",
+    "order": 7,
+    "width": 3,
+    "height": 1,
+    "name": "LED state",
+    "label": "LED state",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 720,
+    "y": 460,
+    "wires": []
+  },
+  {
+    "id": "6de1216b3313499e",
+    "type": "ui_switch",
+    "z": "d370ba83d19741b4",
+    "name": "Remote LED enable",
+    "label": "Remote LED enable",
+    "tooltip": "Remote commands work only when the physical switch is ON",
+    "group": "fa8cfbe539934e22",
+    "order": 8,
+    "width": 4,
+    "height": 1,
+    "passthru": false,
+    "decouple": "true",
+    "topic": "home/led/set",
+    "topicType": "str",
+    "style": "",
+    "onvalue": "ON",
+    "onvalueType": "str",
+    "onicon": "fa-lightbulb-o",
+    "oncolor": "#27AE60",
+    "offvalue": "OFF",
+    "offvalueType": "str",
+    "officon": "fa-lightbulb-o",
+    "offcolor": "#7F8C8D",
+    "animate": true,
+    "className": "",
+    "x": 200,
+    "y": 540,
+    "wires": [
+      [
+        "805a943f2db345ea"
+      ]
+    ]
+  },
+  {
+    "id": "805a943f2db345ea",
+    "type": "mqtt out",
+    "z": "d370ba83d19741b4",
+    "name": "Send LED command",
+    "topic": "",
+    "qos": "0",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "ae6fae70db2e4b6f",
+    "x": 480,
+    "y": 540,
+    "wires": []
+  },
+  {
+    "id": "9939eec62191406e",
+    "type": "debug",
+    "z": "d370ba83d19741b4",
+    "name": "Raw sensor JSON",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 420,
+    "y": 220,
+    "wires": []
+  }
+]
